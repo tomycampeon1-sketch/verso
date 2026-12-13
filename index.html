@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#7a4b2a" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Verso" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link id="font-link" rel="stylesheet" />
+    <title>Verso</title>
+  </head>
+  <body class="view-list">
+    <div id="app">
+      <!-- Barra lateral: carpetas -->
+      <aside id="sidebar">
+        <div class="brand">
+          <span class="logo">✒︎</span><span>Verso</span>
+          <button class="icon only-mobile" data-action="close-drawer" title="Cerrar">✕</button>
+        </div>
+        <input id="search" type="search" placeholder="Buscar en tus poemas…" autocomplete="off" />
+        <nav id="folders"></nav>
+        <button class="ghost" data-action="new-folder">＋ Nueva carpeta</button>
+        <div class="sidebar-foot">
+          <button id="sync-badge" class="ghost sync" data-action="settings-sync"></button>
+          <button class="ghost" data-action="settings">⚙︎ Ajustes</button>
+        </div>
+      </aside>
+      <div id="scrim" data-action="close-drawer"></div>
+
+      <!-- Lista de poemas -->
+      <section id="list">
+        <header class="bar">
+          <button class="icon only-mobile" data-action="open-drawer" title="Carpetas">☰</button>
+          <h2 id="list-title">Todos</h2>
+          <button class="primary" data-action="new-poem" title="Nuevo poema">＋ Poema</button>
+        </header>
+        <div id="poems"></div>
+      </section>
+
+      <!-- Editor -->
+      <main id="editor-wrap">
+        <header class="bar editor-bar">
+          <button class="icon only-mobile" data-action="back" title="Volver">←</button>
+          <input id="title" placeholder="Sin título" autocomplete="off" />
+          <select id="folder-select" title="Carpeta"></select>
+          <div class="actions">
+            <button class="icon" data-panel="meter" title="Métrica y rima">♪</button>
+            <button class="icon" data-panel="versions" title="Versiones">⟲</button>
+            <button class="icon ai-btn" data-panel="ai" title="Preguntar a la IA">✦</button>
+            <button class="icon" data-action="focus" title="Modo foco">◎</button>
+            <button class="icon" data-action="more" title="Más">⋯</button>
+          </div>
+          <div id="more-menu" class="menu" hidden>
+            <button data-action="pdf">Exportar a PDF / imprimir</button>
+            <button data-action="txt">Descargar como texto</button>
+            <button data-action="copy">Copiar texto</button>
+            <button data-action="save-version">Guardar versión ahora</button>
+            <button data-action="delete-poem" class="danger">Mover a la papelera</button>
+          </div>
+        </header>
+        <div id="toolbar"></div>
+        <div id="paper"><div id="editor"></div></div>
+        <footer id="status"></footer>
+        <div id="empty-editor">
+          <p>Elegí un poema o empezá uno nuevo.</p>
+          <button class="primary" data-action="new-poem">＋ Nuevo poema</button>
+        </div>
+        <button id="exit-focus" data-action="focus" title="Salir del modo foco">Salir del foco</button>
+      </main>
+
+      <!-- Panel derecho -->
+      <aside id="panel" hidden>
+        <header class="bar">
+          <h3 id="panel-title"></h3>
+          <button class="icon" data-action="close-panel" title="Cerrar">✕</button>
+        </header>
+        <div id="panel-body"></div>
+      </aside>
+    </div>
+
+    <dialog id="settings"></dialog>
+    <div id="toast" role="status"></div>
+    <div id="print-area"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
