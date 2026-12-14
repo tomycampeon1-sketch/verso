@@ -9,6 +9,17 @@ import * as store from './store.js';
 import { analyze, meterName } from './poetry.js';
 import { THEMES, FONTS, loadFonts, applyAppearance } from './themes.js';
 import * as ai from './ai.js';
+import { registerSW } from 'virtual:pwa-register';
+
+let swReg = null;
+registerSW({
+  immediate: true,
+  onRegisteredSW(_url, r) {
+    swReg = r;
+    // Buscar versiones nuevas cada vez que la app vuelve al frente
+    document.addEventListener('visibilitychange', () => !document.hidden && r && r.update());
+  },
+});
 
 // ---------- Utilidades ----------
 const $ = (s, el = document) => el.querySelector(s);
@@ -481,6 +492,10 @@ function renderSettings(section) {
       <b>Android:</b> en Chrome, menú ⋮ → <i>Instalar app</i> (o <i>Agregar a la pantalla principal</i>).<br>
       <b>iPhone:</b> en Safari, botón Compartir → <i>Agregar a inicio</i>.</p>
       <div class="btn-row" id="install-row" ${deferredInstall ? '' : 'hidden'}><button class="primary" data-action="install">Instalar ahora</button></div>
+
+      <h3>Versión</h3>
+      <p>Estás usando la versión <b>${__APP_VERSION__}</b>.</p>
+      <div class="btn-row"><button class="secondary" data-action="check-update">Buscar actualización</button></div>
     </div>`;
   renderSyncBox();
   if (!dlg.open) dlg.showModal();
@@ -673,6 +688,16 @@ document.addEventListener('click', async (e) => {
     case 'install':
       if (deferredInstall) deferredInstall.prompt(), (deferredInstall = null);
       return;
+    case 'check-update':
+      if (!swReg) return toast('Las actualizaciones automáticas no están disponibles en este navegador');
+      toast('Buscando…');
+      try {
+        await swReg.update();
+      } catch {
+        return toast('No pude buscar: revisá la conexión');
+      }
+      if (swReg.installing || swReg.waiting) return toast('Hay una versión nueva, la app se va a recargar…');
+      return setTimeout(() => toast('Ya tenés la última versión'), 1200);
     case 'ai-gemini': return runGemini($('#ai-q').value);
     case 'ai-claude': return openClaude($('#ai-q').value);
     case 'ai-clear': ui.chat = []; return renderAI();
