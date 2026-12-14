@@ -19,8 +19,9 @@ export default defineConfig({
         start_url: './',
         scope: './',
         display: 'standalone',
-        background_color: '#f6f1e7',
-        theme_color: '#7a4b2a',
+        display_override: ['fullscreen', 'standalone'],
+        background_color: '#eef2ea',
+        theme_color: '#4f7d5c',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },

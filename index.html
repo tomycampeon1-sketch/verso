@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#7a4b2a" />
+    <meta name="theme-color" content="#4f7d5c" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -20,15 +20,15 @@
       <!-- Barra lateral: carpetas -->
       <aside id="sidebar">
         <div class="brand">
-          <span class="logo">✒︎</span><span>Verso</span>
-          <button class="icon only-mobile" data-action="close-drawer" title="Cerrar">✕</button>
+          <span class="logo"><i data-icon="feather" data-size="20"></i></span><span>Verso</span>
+          <button class="icon only-mobile" data-action="close-drawer" title="Cerrar"><i data-icon="x"></i></button>
         </div>
-        <input id="search" type="search" placeholder="Buscar en tus poemas…" autocomplete="off" />
+        <label class="search"><i data-icon="search" data-size="16"></i><input id="search" type="search" placeholder="Buscar en tus poemas…" autocomplete="off" /></label>
         <nav id="folders"></nav>
-        <button class="ghost" data-action="new-folder">＋ Nueva carpeta</button>
+        <button class="ghost add-folder" data-action="new-folder"><i data-icon="plus" data-size="16"></i> Nueva carpeta</button>
         <div class="sidebar-foot">
           <button id="sync-badge" class="ghost sync" data-action="settings-sync"></button>
-          <button class="ghost" data-action="settings">⚙︎ Ajustes</button>
+          <button class="ghost" data-action="settings"><i data-icon="settings" data-size="16"></i> Ajustes</button>
         </div>
       </aside>
       <div id="scrim" data-action="close-drawer"></div>
@@ -36,9 +36,9 @@
       <!-- Lista de poemas -->
       <section id="list">
         <header class="bar">
-          <button class="icon only-mobile" data-action="open-drawer" title="Carpetas">☰</button>
+          <button class="icon only-mobile" data-action="open-drawer" title="Carpetas"><i data-icon="menu"></i></button>
           <h2 id="list-title">Todos</h2>
-          <button class="primary" data-action="new-poem" title="Nuevo poema">＋ Poema</button>
+          <button class="primary new-btn" data-action="new-poem" title="Nuevo poema (Ctrl+N)"><i data-icon="plus" data-size="16"></i> Poema</button>
         </header>
         <div id="poems"></div>
       </section>
@@ -46,30 +46,33 @@
       <!-- Editor -->
       <main id="editor-wrap">
         <header class="bar editor-bar">
-          <button class="icon only-mobile" data-action="back" title="Volver">←</button>
+          <button class="icon only-mobile" data-action="back" title="Volver"><i data-icon="back"></i></button>
           <input id="title" placeholder="Sin título" autocomplete="off" />
           <select id="folder-select" title="Carpeta"></select>
           <div class="actions">
-            <button class="icon" data-panel="meter" title="Métrica y rima">♪</button>
-            <button class="icon" data-panel="versions" title="Versiones">⟲</button>
-            <button class="icon ai-btn" data-panel="ai" title="Preguntar a la IA">✦</button>
-            <button class="icon" data-action="focus" title="Modo foco">◎</button>
-            <button class="icon" data-action="more" title="Más">⋯</button>
+            <button class="icon" data-panel="meter" title="Métrica y rima"><i data-icon="meter"></i></button>
+            <button class="icon" data-panel="versions" title="Versiones"><i data-icon="history"></i></button>
+            <button class="icon ai-btn" data-panel="ai" title="Preguntar a la IA"><i data-icon="sparkles"></i></button>
+            <button class="icon" data-action="focus" title="Modo foco"><i data-icon="focus"></i></button>
+            <button class="icon" data-action="more" title="Más"><i data-icon="more"></i></button>
           </div>
           <div id="more-menu" class="menu" hidden>
             <button data-action="pdf">Exportar a PDF / imprimir</button>
             <button data-action="txt">Descargar como texto</button>
             <button data-action="copy">Copiar texto</button>
+            <button data-action="fullscreen" class="fs-only">Pantalla completa</button>
             <button data-action="save-version">Guardar versión ahora</button>
             <button data-action="delete-poem" class="danger">Mover a la papelera</button>
           </div>
         </header>
         <div id="toolbar"></div>
-        <div id="paper"><div id="editor"></div></div>
+        <div id="paper"><div id="sheet"><div id="deco" aria-hidden="true"></div><div id="editor"></div></div></div>
         <footer id="status"></footer>
         <div id="empty-editor">
-          <p>Elegí un poema o empezá uno nuevo.</p>
-          <button class="primary" data-action="new-poem">＋ Nuevo poema</button>
+          <div class="empty-art"><i data-icon="feather" data-size="44"></i></div>
+          <p class="empty-title">La hoja en blanco te espera</p>
+          <p>Elegí un poema de la lista o empezá uno nuevo.</p>
+          <button class="primary" data-action="new-poem"><i data-icon="plus" data-size="16"></i> Nuevo poema</button>
         </div>
         <button id="exit-focus" data-action="focus" title="Salir del modo foco">Salir del foco</button>
       </main>
@@ -78,7 +81,7 @@
       <aside id="panel" hidden>
         <header class="bar">
           <h3 id="panel-title"></h3>
-          <button class="icon" data-action="close-panel" title="Cerrar">✕</button>
+          <button class="icon" data-action="close-panel" title="Cerrar"><i data-icon="x"></i></button>
         </header>
         <div id="panel-body"></div>
       </aside>

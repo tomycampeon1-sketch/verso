@@ -7,9 +7,10 @@ import { TextStyle, Color, FontFamily, FontSize } from '@tiptap/extension-text-s
 import { Placeholder, Focus } from '@tiptap/extensions';
 import * as store from './store.js';
 import { analyze, meterName } from './poetry.js';
-import { THEMES, FONTS, loadFonts, applyAppearance } from './themes.js';
+import { THEMES, FONTS, FRAMES, loadFonts, applyAppearance, applyFrame } from './themes.js';
 import * as ai from './ai.js';
 import { registerSW } from 'virtual:pwa-register';
+import { icon, hydrateIcons } from './icons.js';
 
 let swReg = null;
 registerSW({
@@ -48,10 +49,10 @@ const isMobile = () => matchMedia('(max-width: 820px)').matches;
 // ---------- Preferencias ----------
 const PREF_KEY = 'verso:prefs';
 const prefs = Object.assign(
-  { theme: 'papel', accent: '', font: 'Lora', size: 20, leading: 1.7, width: 680, meterLive: true },
+  { theme: 'salvia', accent: '', frame: 'none', frameColor: '', frameStyle: 'solid', ruled: false, font: 'Lora', size: 20, leading: 1.7, width: 680, meterLive: true },
   JSON.parse(localStorage.getItem(PREF_KEY) || '{}')
 );
-const savePrefs = () => (localStorage.setItem(PREF_KEY, JSON.stringify(prefs)), applyAppearance(prefs));
+const savePrefs = () => (localStorage.setItem(PREF_KEY, JSON.stringify(prefs)), applyAppearance(prefs), applyFrame(prefs));
 
 // ---------- Estado de la UI ----------
 const ui = {
@@ -100,27 +101,27 @@ function onEditorChange() {
 
 // ---------- Barra de herramientas ----------
 const TB = [
-  { k: 'undo', label: '↶', title: 'Deshacer', run: (c) => c.undo() },
-  { k: 'redo', label: '↷', title: 'Rehacer', run: (c) => c.redo() },
+  { k: 'undo', label: icon('undo'), title: 'Deshacer', run: (c) => c.undo() },
+  { k: 'redo', label: icon('redo'), title: 'Rehacer', run: (c) => c.redo() },
   '|',
-  { k: 'bold', label: '<b>N</b>', title: 'Negrita', run: (c) => c.toggleBold() },
-  { k: 'italic', label: '<i>K</i>', title: 'Cursiva', run: (c) => c.toggleItalic() },
-  { k: 'underline', label: '<u>S</u>', title: 'Subrayado', run: (c) => c.toggleUnderline() },
-  { k: 'strike', label: '<s>T</s>', title: 'Tachado', run: (c) => c.toggleStrike() },
+  { k: 'bold', label: icon('bold'), title: 'Negrita', run: (c) => c.toggleBold() },
+  { k: 'italic', label: icon('italic'), title: 'Cursiva', run: (c) => c.toggleItalic() },
+  { k: 'underline', label: icon('underline'), title: 'Subrayado', run: (c) => c.toggleUnderline() },
+  { k: 'strike', label: icon('strike'), title: 'Tachado', run: (c) => c.toggleStrike() },
   '|',
   { k: 'font', type: 'font' },
   { k: 'size', type: 'size' },
-  { k: 'color', type: 'color', label: 'A', title: 'Color del texto' },
-  { k: 'highlight', type: 'highlight', label: '🖍', title: 'Resaltar' },
+  { k: 'color', type: 'color', label: icon('color'), title: 'Color del texto' },
+  { k: 'highlight', type: 'highlight', label: icon('highlight'), title: 'Resaltar' },
   '|',
-  { k: 'left', label: '⇤', title: 'Alinear a la izquierda', run: (c) => c.setTextAlign('left'), on: () => editor.isActive({ textAlign: 'left' }) },
-  { k: 'center', label: '≡', title: 'Centrar', run: (c) => c.setTextAlign('center'), on: () => editor.isActive({ textAlign: 'center' }) },
-  { k: 'right', label: '⇥', title: 'Alinear a la derecha', run: (c) => c.setTextAlign('right'), on: () => editor.isActive({ textAlign: 'right' }) },
+  { k: 'left', label: icon('left'), title: 'Alinear a la izquierda', run: (c) => c.setTextAlign('left'), on: () => editor.isActive({ textAlign: 'left' }) },
+  { k: 'center', label: icon('center'), title: 'Centrar', run: (c) => c.setTextAlign('center'), on: () => editor.isActive({ textAlign: 'center' }) },
+  { k: 'right', label: icon('right'), title: 'Alinear a la derecha', run: (c) => c.setTextAlign('right'), on: () => editor.isActive({ textAlign: 'right' }) },
   '|',
-  { k: 'h2', label: 'T', title: 'Subtítulo', run: (c) => c.toggleHeading({ level: 2 }), on: () => editor.isActive('heading', { level: 2 }) },
-  { k: 'blockquote', label: '❝', title: 'Cita / epígrafe', run: (c) => c.toggleBlockquote() },
-  { k: 'hr', label: '✦', title: 'Separador de estrofas', run: (c) => c.setHorizontalRule() },
-  { k: 'clear', label: '⌫', title: 'Quitar formato', run: (c) => c.unsetAllMarks().setTextAlign('left') },
+  { k: 'h2', label: icon('heading'), title: 'Subtítulo', run: (c) => c.toggleHeading({ level: 2 }), on: () => editor.isActive('heading', { level: 2 }) },
+  { k: 'blockquote', label: icon('quote'), title: 'Cita / epígrafe', run: (c) => c.toggleBlockquote() },
+  { k: 'hr', label: icon('divider'), title: 'Separador de estrofas', run: (c) => c.setHorizontalRule() },
+  { k: 'clear', label: icon('eraser'), title: 'Quitar formato', run: (c) => c.unsetAllMarks().setTextAlign('left') },
 ];
 const SIZES = ['', '14px', '16px', '18px', '20px', '24px', '28px', '34px', '42px'];
 
@@ -190,18 +191,18 @@ function renderFolders() {
   const liveIds = new Set(live.map((f) => f.id));
   const alive = poems.filter((p) => !p.deleted);
   const count = (fn) => alive.filter(fn).length;
-  const item = (id, icon, name, n, editable) =>
-    `<button class="folder ${ui.folder === id ? 'active' : ''}" data-folder="${id}"><span>${icon}</span><span>${esc(name)}</span>${
-      editable ? `<span class="edit" data-edit-folder="${id}" title="Renombrar o borrar">✎</span>` : ''
+  const item = (id, ico, name, n, editable) =>
+    `<button class="folder ${ui.folder === id ? 'active' : ''}" data-folder="${id}">${icon(ico, 17)}<span class="name">${esc(name)}</span>${
+      editable ? `<span class="edit" data-edit-folder="${id}" title="Renombrar o borrar">${icon('edit', 14)}</span>` : ''
     }<span class="count">${n ?? ''}</span></button>`;
   const noneCount = count((p) => !p.folderId || !liveIds.has(p.folderId));
   $('#folders').innerHTML =
-    item('all', '◇', 'Todos', alive.length) +
+    item('all', 'all', 'Todos', alive.length) +
     '<div class="sep"></div>' +
-    live.map((f) => item(f.id, '▸', f.name, count((p) => p.folderId === f.id), true)).join('') +
-    (noneCount ? item('none', '▫', 'Sin carpeta', noneCount) : '') +
+    live.map((f) => item(f.id, 'folder', f.name, count((p) => p.folderId === f.id), true)).join('') +
+    (noneCount ? item('none', 'loose', 'Sin carpeta', noneCount) : '') +
     '<div class="sep"></div>' +
-    item('trash', '🗑', 'Papelera', poems.filter((p) => p.deleted).length || '');
+    item('trash', 'trash', 'Papelera', poems.filter((p) => p.deleted).length || '');
 }
 
 function folderName(id) {
@@ -374,8 +375,8 @@ function renderAI() {
       <textarea id="ai-q" placeholder="Preguntá lo que quieras: una rima para “noche”, si un verso suena forzado, qué es un soneto…"></textarea>
       <div class="row">
         <label><input type="checkbox" id="ai-include" ${p ? 'checked' : ''} ${p ? '' : 'disabled'}> Incluir el poema</label>
-        <button class="secondary" data-action="ai-claude" title="Abre claude.ai con tu pregunta (usa tu suscripción)">Abrir en Claude ↗</button>
-        <button class="primary" data-action="ai-gemini" ${hasGemini ? '' : 'disabled title="Configurá Gemini en Ajustes"'}>Gemini ✦</button>
+        <button class="secondary" data-action="ai-claude" title="Abre claude.ai con tu pregunta (usa tu suscripción)">Claude ${icon('external', 14)}</button>
+        <button class="primary" data-action="ai-gemini" ${hasGemini ? '' : 'disabled title="Configurá Gemini en Ajustes"'}>${icon('send', 15)} Gemini</button>
       </div>
       ${hasGemini ? '' : '<p class="hint">Para usar Gemini acá mismo, gratis, cargá tu API key en <a href="#" data-action="settings-ai">Ajustes</a>.</p>'}
       ${ui.chat.length ? '<button class="ghost" data-action="ai-clear">Borrar conversación</button>' : ''}
@@ -444,14 +445,21 @@ function renderSettings(section) {
   const cfg = store.getFirebaseConfig();
   const dlg = $('#settings');
   dlg.innerHTML = `
-    <div class="dlg-head"><h2>Ajustes</h2><button class="icon" data-action="close-settings">✕</button></div>
+    <div class="dlg-head"><h2>Ajustes</h2><button class="icon" data-action="close-settings">${icon('x')}</button></div>
     <div class="dlg-body">
       <h3>Tema</h3>
-      <div class="themes">${THEMES.map(
+      ${['Verdes', 'Claros', 'Oscuros'].map((g) => `<div class="theme-group">${g}</div><div class="themes">${THEMES.filter((t) => t.group === g).map(
         (t) => `<button class="theme ${prefs.theme === t.id ? 'on' : ''}" data-theme="${t.id}" style="background:${t.bg};color:${t.text}">${t.name}
           <div class="sw"><i style="background:${t.surface}"></i><i style="background:${t.accent}"></i><i style="background:${t.text}"></i></div></button>`
-      ).join('')}</div>
+      ).join('')}</div>`).join('')}
       <div class="field"><span>Color de acento</span><span><input type="color" id="pref-accent" value="${prefs.accent || (THEMES.find((t) => t.id === prefs.theme) || THEMES[0]).accent}"> <button class="ghost" style="width:auto;display:inline" data-action="reset-accent">Usar el del tema</button></span></div>
+
+      <h3>Hoja</h3>
+      <p class="hint" style="margin-top:0">El marco se combina con cualquier tema.</p>
+      <div class="frames">${FRAMES.map((f) => `<button class="frame-opt ${prefs.frame === f.id ? 'on' : ''}" data-frame="${f.id}" style="--c:${f.color || 'var(--accent)'}"><span class="fp" style="${f.id === 'none' ? 'border-color:var(--line);box-shadow:none' : ''}">${f.corners[0] || (f.lineOnly ? '' : '·')}</span>${f.name}</button>`).join('')}</div>
+      <div class="field" ${prefs.frame === 'none' ? 'hidden' : ''}><span>Color de la línea</span><span><input type="color" id="pref-frame-color" value="${prefs.frameColor || (FRAMES.find((f) => f.id === prefs.frame) || {}).color || '#4f7d5c'}"> <button class="ghost" style="width:auto;display:inline-flex" data-action="reset-frame-color">Usar el del marco</button></span></div>
+      <div class="field" ${prefs.frame === 'none' ? 'hidden' : ''}><span>Estilo de la línea</span><select id="pref-frame-style">${[['solid', 'Continua'], ['dashed', 'Rayada'], ['dotted', 'Punteada'], ['double', 'Doble']].map(([v, n]) => `<option value="${v}" ${prefs.frameStyle === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+      <label class="toggle"><input type="checkbox" id="pref-ruled" ${prefs.ruled ? 'checked' : ''}> Hoja con renglones</label>
 
       <h3>Escritura</h3>
       <div class="field"><span>Fuente</span><select id="pref-font">${FONTS.map((f) => `<option ${f.id === prefs.font ? 'selected' : ''} style="font-family:${esc(f.css)}">${f.id}</option>`).join('')}</select></div>
@@ -519,9 +527,15 @@ function renderSyncBox() {
 
 function renderSyncBadge() {
   const b = $('#sync-badge');
-  const labels = { off: 'Sin sincronizar', connecting: 'Conectando…', signedout: 'Iniciá sesión para sincronizar', syncing: 'Sincronizando…', synced: 'Sincronizado', offline: 'Sin conexión', error: 'Error de sincronización' };
+  const labels = { off: 'Sin sincronizar', connecting: 'Conectando…', signedout: 'Iniciar sesión para sincronizar', syncing: 'Sincronizando…', synced: 'Sincronizado', offline: 'Sin conexión', error: 'Error de sincronización' };
   b.className = 'ghost sync ' + syncState.status;
   b.textContent = labels[syncState.status] || '';
+}
+
+// ---------- Pantalla completa ----------
+function toggleFullscreen() {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen?.().catch(() => toast('Este navegador no permite pantalla completa'));
 }
 
 // ---------- Navegación móvil ----------
@@ -586,6 +600,13 @@ document.addEventListener('click', async (e) => {
     savePrefs();
     return renderSettings();
   }
+  const fr = t.closest('[data-frame]');
+  if (fr) {
+    prefs.frame = fr.dataset.frame;
+    prefs.frameColor = '';
+    savePrefs();
+    return renderSettings();
+  }
   const pre = t.closest('[data-preset]');
   if (pre) {
     const preset = ai.PRESETS.find((x) => x.id === pre.dataset.preset);
@@ -645,6 +666,10 @@ document.addEventListener('click', async (e) => {
     case 'settings-sync': return drawer(false), renderSettings('sec-sync');
     case 'settings-ai': return renderSettings('sec-ai');
     case 'close-settings': return $('#settings').close();
+    case 'reset-frame-color': prefs.frameColor = ''; savePrefs(); return renderSettings();
+    case 'fullscreen':
+      $('#more-menu').hidden = true;
+      return toggleFullscreen();
     case 'reset-accent': prefs.accent = ''; savePrefs(); return renderSettings();
     case 'save-firebase':
       try {
@@ -711,6 +736,8 @@ document.addEventListener('change', async (e) => {
     return refresh();
   }
   if (t.id === 'pref-font') (prefs.font = t.value), savePrefs();
+  if (t.id === 'pref-frame-style') (prefs.frameStyle = t.value), savePrefs();
+  if (t.id === 'pref-ruled') (prefs.ruled = t.checked), savePrefs();
   if (t.id === 'import-file' && t.files[0]) {
     try {
       store.importJSON(await t.files[0].text());
@@ -736,9 +763,11 @@ document.addEventListener('input', (e) => {
     t.previousElementSibling && (t.closest('.field').firstElementChild.textContent = t.closest('.field').firstElementChild.textContent.replace(/\(.*\)/, `(${t.value}${rng === 'size' ? 'px' : ''})`));
   }
   if (t.id === 'pref-accent') (prefs.accent = t.value), savePrefs();
+  if (t.id === 'pref-frame-color') (prefs.frameColor = t.value), savePrefs();
 });
 
 document.addEventListener('keydown', (e) => {
+  if (e.key === 'F11' && document.fullscreenEnabled) (e.preventDefault(), toggleFullscreen());
   if (e.key === 'Escape' && document.body.classList.contains('focus')) document.body.classList.remove('focus');
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'n' && !e.shiftKey) (e.preventDefault(), newPoem());
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
@@ -805,8 +834,11 @@ store.onSync((s) => {
   renderSyncBox();
 });
 
+hydrateIcons();
 loadFonts();
 applyAppearance(prefs);
+applyFrame(prefs);
+if (!document.fullscreenEnabled) document.querySelectorAll('.fs-only').forEach((b) => b.remove());
 buildToolbar();
 refresh();
 const lastPoem = localStorage.getItem('verso:poem');
